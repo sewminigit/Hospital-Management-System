@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class HospitalManagementApplication {
     public static void main(String[] args) {
         var application = new SpringApplication(HospitalManagementApplication.class);
-        for (String arg : args) if ("--provision-admin".equals(arg)) application.setWebApplicationType(WebApplicationType.NONE);
+        for (String arg : args) if ("--provision-admin".equals(arg) || "--reset-admin-password".equals(arg)) application.setWebApplicationType(WebApplicationType.NONE);
         application.run(args);
     }
 }
