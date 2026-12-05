@@ -27,6 +27,19 @@ class ProductionSecurityValidatorTests {
         assertDoesNotThrow(() -> ProductionSecurityValidator.validate(properties(true, "https://app.example.test", "10\\..*"), environment()));
     }
 
+    @Test void rejectsEnabledBootstrapWithoutExplicitProvisioningOption() {
+        var properties = properties(true, "https://app.example.test", "10\\..*");
+        var enabled = new SecurityProperties(properties.jwt(), new SecurityProperties.Bootstrap(true, "admin@example.test", "synthetic-password"), properties.cors(), properties.production());
+        assertThrows(IllegalStateException.class, () -> ProductionSecurityValidator.validate(enabled, environment()));
+    }
+
+    @Test void allowsEnabledBootstrapOnlyWithExplicitProvisioningOption() {
+        var properties = properties(true, "https://app.example.test", "10\\..*");
+        var enabled = new SecurityProperties(properties.jwt(), new SecurityProperties.Bootstrap(true, "admin@example.test", "synthetic-password"), properties.cors(), properties.production());
+        var environment = environment().withProperty("provision-admin", "");
+        assertDoesNotThrow(() -> ProductionSecurityValidator.validate(enabled, environment));
+    }
+
     private static MockEnvironment environment() {
         return new MockEnvironment()
                 .withProperty("spring.datasource.url", "jdbc:h2:mem:production")

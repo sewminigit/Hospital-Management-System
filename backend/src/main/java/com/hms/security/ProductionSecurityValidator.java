@@ -22,7 +22,7 @@ public final class ProductionSecurityValidator implements SmartInitializingSingl
 
     static void validate(SecurityProperties properties, Environment environment) {
         require(properties.jwt().cookieSecure(), "Production requires secure authentication cookies.");
-        require(!properties.bootstrap().enabled() || environment.getProperty("provision-admin", Boolean.class, false), "Production administrator bootstrap must remain disabled.");
+        require(!properties.bootstrap().enabled() || environment.getProperty("provision-admin") != null, "Production administrator bootstrap must remain disabled.");
         requireText(environment.getProperty("spring.datasource.url"), "Production requires DATABASE_URL.");
         requireText(environment.getProperty("spring.datasource.username"), "Production requires DATABASE_USERNAME.");
         requireText(environment.getProperty("spring.datasource.password"), "Production requires DATABASE_PASSWORD.");
