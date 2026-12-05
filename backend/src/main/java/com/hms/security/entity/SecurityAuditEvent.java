@@ -1,0 +1,6 @@
+package com.hms.security.entity;
+import com.hms.identity.entity.User; import jakarta.persistence.*; import java.time.Instant; import java.util.UUID;
+@Entity @Table(name = "security_audit_events") public class SecurityAuditEvent {
+    @Id private UUID id; @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "actor_user_id") private User actor; @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "target_user_id") private User target; @Column(name = "event_type", nullable = false) private String eventType; @Column(nullable = false) private String outcome; @Column(name = "request_ip") private String requestIp; private String details; @Column(name = "created_at", nullable = false) private Instant createdAt;
+    protected SecurityAuditEvent() {} public SecurityAuditEvent(User actor, User target, String type, String outcome, String ip, String details) { id = UUID.randomUUID(); this.actor = actor; this.target = target; eventType = type; this.outcome = outcome; requestIp = ip; this.details = details; createdAt = Instant.now(); } public UUID getId(){return id;} public User getActor(){return actor;} public User getTarget(){return target;} public String getEventType(){return eventType;} public String getOutcome(){return outcome;} public String getDetails(){return details;} public Instant getCreatedAt(){return createdAt;}
+}

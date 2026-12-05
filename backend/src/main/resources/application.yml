@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: hospital-management-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/hospital_management}
+    username: ${DATABASE_USERNAME:hms_app}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+management:
+  endpoints.web.exposure.include: health,info
+  endpoint.health.probes.enabled: true
+springdoc:
+  api-docs.path: /v3/api-docs
+  swagger-ui.path: /swagger-ui.html
+info:
+  application:
+    name: Hospital Management System
+    description: Development foundation; synthetic data only.
+app:
+  security:
+    cors:
+      allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    jwt:
+      keystore-path: ${APP_SECURITY_JWT_KEYSTORE_PATH}
+      keystore-password: ${APP_SECURITY_JWT_KEYSTORE_PASSWORD}
+      key-alias: ${APP_SECURITY_JWT_KEY_ALIAS:hms-jwt}
+      key-password: ${APP_SECURITY_JWT_KEY_PASSWORD}
+      issuer: ${APP_SECURITY_JWT_ISSUER:hms-local}
+      audience: ${APP_SECURITY_JWT_AUDIENCE:hms-api}
+      access-ttl: PT10M
+      refresh-idle-ttl: P7D
+      refresh-absolute-ttl: P30D
+      cookie-secure: ${APP_SECURITY_JWT_COOKIE_SECURE:false}
+    bootstrap:
+      enabled: ${APP_SECURITY_BOOTSTRAP_ENABLED:false}
+      email: ${APP_SECURITY_BOOTSTRAP_EMAIL:}
+      password: ${APP_SECURITY_BOOTSTRAP_PASSWORD:}
+    production:
+      https-required: false
+      trusted-proxy-pattern: ${APP_SECURITY_TRUSTED_PROXY_PATTERN:}

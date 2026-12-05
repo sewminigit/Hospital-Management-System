@@ -1,0 +1,25 @@
+.department-page { width: min(1120px, 100%); }
+.page-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1.5rem; }
+.page-heading h1 { margin: .2rem 0; color: #102f4a; }
+.department-layout { display: grid; grid-template-columns: minmax(270px, 350px) 1fr; gap: 1.5rem; align-items: start; }
+.department-form small { color: #52707a; }
+.department-list { min-width: 0; }
+.department-filters { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: .75rem; align-items: end; }
+.department-filters label { display: grid; gap: .35rem; color: #315162; font-size: .9rem; }
+.department-filters input, .department-filters select { padding: .6rem; border: 1px solid #b8c9d1; border-radius: 6px; background: #fff; }
+.department-state { margin: 1rem 0; padding: 1rem; border: 1px dashed #b8c9d1; border-radius: 10px; color: #52707a; background: #fff; }
+.department-code { font-weight: 700; color: #0d2a4a; }
+.department-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.department-actions button, .secondary-button { border: 1px solid #6b8ba0; border-radius: 6px; padding: .45rem .7rem; color: #16465f; background: #fff; cursor: pointer; }
+.status-button { border-color: #16827d !important; color: #0e615e !important; }
+.status-pill { display: inline-block; padding: .2rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.status-pill.active { color: #0d5a55; background: #d9f1ee; }
+.status-pill.inactive { color: #645016; background: #fff2c7; }
+.checkbox-label { display: flex !important; align-items: center; gap: .5rem; text-transform: none !important; }
+.form-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: .35rem; }
+.dialog-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 1rem; background: #0d2a4a99; z-index: 5; }
+.confirm-dialog { width: min(440px, 100%); padding: 1.5rem; border-radius: 12px; background: #fff; box-shadow: 0 16px 40px #061b2f66; }
+.confirm-dialog h2 { margin-top: 0; color: #102f4a; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 850px) { .department-layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .page-heading, .department-filters { grid-template-columns: 1fr; display: grid; } .department-actions { justify-content: start; } .department-actions button { width: 100%; } }

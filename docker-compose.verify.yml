@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hms
+      POSTGRES_USER: hms
+      POSTGRES_PASSWORD: ${VERIFY_DB_PASSWORD:?}
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  backend:
+    image: hms-backend:step-06-3-candidate
+    read_only: true
+    user: "10001:10001"
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://db:5432/hms
+      DATABASE_USERNAME: hms
+      DATABASE_PASSWORD: ${VERIFY_DB_PASSWORD:?}
+      APP_SECURITY_JWT_KEYSTORE_PATH: /run/secrets/hms-jwt.p12
+      APP_SECURITY_JWT_KEYSTORE_PASSWORD: ${VERIFY_JWT_PASSWORD:?}
+      APP_SECURITY_JWT_KEY_ALIAS: jwt
+      APP_SECURITY_JWT_KEY_PASSWORD: ${VERIFY_JWT_PASSWORD:?}
+      APP_SECURITY_JWT_ISSUER: https://localhost:18443/api
+      APP_SECURITY_JWT_AUDIENCE: hms
+      APP_SECURITY_JWT_COOKIE_SECURE: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      APP_SECURITY_TRUSTED_PROXY_PATTERN: ^172\\..*
+    volumes:
+      - type: bind
+        source: ${VERIFY_KEYSTORE_PATH:?}
+        target: /run/secrets/hms-jwt.p12
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      db: {condition: service_healthy}
+  frontend:
+    image: hms-frontend:step-06-4-candidate
+    read_only: true
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,size=16m,uid=101,gid=101"
+      - "/var/cache/nginx:rw,noexec,nosuid,size=16m,uid=101,gid=101"
+      - "/var/run:rw,noexec,nosuid,size=4m,uid=101,gid=101"
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    ports: ["127.0.0.1:18080:8080", "127.0.0.1:18443:8443"]
+    volumes:
+      - "${VERIFY_CERT_PATH:?}:/run/certs/tls.crt:ro"
+      - "${VERIFY_KEY_PATH:?}:/run/certs/tls.key:ro"
+    depends_on: [backend]

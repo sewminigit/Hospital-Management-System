@@ -1,0 +1,4 @@
+.landing-page { max-width: 48rem; padding: clamp(2rem, 7vw, 5rem); background: #fff; border: 1px solid #dbe4ee; border-radius: 1rem; box-shadow: 0 1rem 2.5rem rgba(13, 42, 74, .08); }
+.landing-page h1 { margin: .5rem 0 1rem; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; color: #0d2a4a; }
+.landing-page p { line-height: 1.65; color: #425466; }
+.eyebrow { color: #1267a8 !important; font-size: .8125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }

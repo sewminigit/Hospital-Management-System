@@ -1,0 +1,1 @@
+import { Navigate,Outlet } from 'react-router-dom'; import { useAuth } from './useAuth'; export function AdminRoute(){const {user,loading}=useAuth();if(loading)return <p>Checking access…</p>;return user?.roles.includes('ADMIN')?<Outlet/>:<Navigate to="/dashboard" replace/>}

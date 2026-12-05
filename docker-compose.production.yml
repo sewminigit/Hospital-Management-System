@@ -1,0 +1,86 @@
+# Production backend definition. It intentionally publishes no host ports; a future reverse proxy
+# should join hms_production_internal and be the only public-facing component.
+services:
+  frontend:
+    image: ${HMS_FRONTEND_IMAGE:?Set HMS_FRONTEND_IMAGE to an immutable frontend image reference}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=101,gid=101
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m,uid=101,gid=101
+      - /var/run:rw,noexec,nosuid,size=4m,uid=101,gid=101
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - type: bind
+        source: ${TLS_CERTIFICATE_HOST_PATH:?Set TLS_CERTIFICATE_HOST_PATH}
+        target: /run/certs/tls.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TLS_PRIVATE_KEY_HOST_PATH:?Set TLS_PRIVATE_KEY_HOST_PATH}
+        target: /run/certs/tls.key
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - hms_production_internal
+
+  backend:
+    image: ${HMS_BACKEND_IMAGE:?Set HMS_BACKEND_IMAGE to an immutable backend image reference}
+    user: "10001:10001"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:?Set DATABASE_USERNAME}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+      APP_SECURITY_JWT_KEYSTORE_PATH: /run/secrets/hms-jwt.p12
+      APP_SECURITY_JWT_KEYSTORE_PASSWORD: ${APP_SECURITY_JWT_KEYSTORE_PASSWORD:?Set APP_SECURITY_JWT_KEYSTORE_PASSWORD}
+      APP_SECURITY_JWT_KEY_ALIAS: ${APP_SECURITY_JWT_KEY_ALIAS:?Set APP_SECURITY_JWT_KEY_ALIAS}
+      APP_SECURITY_JWT_KEY_PASSWORD: ${APP_SECURITY_JWT_KEY_PASSWORD:?Set APP_SECURITY_JWT_KEY_PASSWORD}
+      APP_SECURITY_JWT_ISSUER: ${APP_SECURITY_JWT_ISSUER:?Set APP_SECURITY_JWT_ISSUER}
+      APP_SECURITY_JWT_AUDIENCE: ${APP_SECURITY_JWT_AUDIENCE:?Set APP_SECURITY_JWT_AUDIENCE}
+      APP_SECURITY_JWT_COOKIE_SECURE: "true"
+      APP_SECURITY_CORS_ALLOWED_ORIGINS: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:-}
+      SERVER_FORWARD_HEADERS_STRATEGY: ${SERVER_FORWARD_HEADERS_STRATEGY:-none}
+      APP_SECURITY_TRUSTED_PROXY_PATTERN: ${APP_SECURITY_TRUSTED_PROXY_PATTERN:-}
+    volumes:
+      - type: bind
+        source: ${JWT_KEYSTORE_HOST_PATH:?Set JWT_KEYSTORE_HOST_PATH to the managed keystore file}
+        target: /run/secrets/hms-jwt.p12
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "java", "-cp", "/app/healthcheck", "com.hms.container.HealthCheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    networks:
+      - hms_production_internal
+
+networks:
+  hms_production_internal:
+    driver: bridge

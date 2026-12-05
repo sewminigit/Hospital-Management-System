@@ -1,0 +1,1 @@
+package com.hms.staff.repository; import com.hms.staff.entity.Department; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface DepartmentRepository extends JpaRepository<Department,UUID>{ boolean existsByCodeIgnoreCase(String code); boolean existsByNameIgnoreCase(String name); List<Department> findAllByOrderByNameAsc(); }

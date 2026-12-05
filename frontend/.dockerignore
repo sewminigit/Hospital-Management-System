@@ -1,0 +1,16 @@
+node_modules
+dist
+.git
+.env
+.env.*
+*.log
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets
+backups
+.idea
+.vscode

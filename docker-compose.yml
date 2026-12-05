@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hospital_management}
+      POSTGRES_USER: ${POSTGRES_USER:-hms_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [hms_internal]
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-hospital_management}
+      DATABASE_USERNAME: ${POSTGRES_USER:-hms_app}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SERVER_PORT: 8080
+      APP_SECURITY_JWT_KEYSTORE_PATH: ${JWT_KEYSTORE_PATH:?Set JWT_KEYSTORE_PATH in .env}
+      APP_SECURITY_JWT_KEYSTORE_PASSWORD: ${JWT_KEYSTORE_PASSWORD:?Set JWT_KEYSTORE_PASSWORD in .env}
+      APP_SECURITY_JWT_KEY_ALIAS: ${JWT_KEY_ALIAS:-hms-jwt}
+      APP_SECURITY_JWT_KEY_PASSWORD: ${JWT_KEY_PASSWORD:?Set JWT_KEY_PASSWORD in .env}
+      APP_SECURITY_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
+      APP_SECURITY_BOOTSTRAP_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      APP_SECURITY_BOOTSTRAP_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./secrets/hms-jwt.p12:/run/secrets/hms-jwt.p12:ro
+    networks: [hms_internal]
+networks:
+  hms_internal:
+    driver: bridge
+volumes:
+  postgres_data:
