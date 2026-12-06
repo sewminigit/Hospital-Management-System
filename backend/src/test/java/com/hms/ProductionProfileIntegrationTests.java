@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -52,6 +53,13 @@ class ProductionProfileIntegrationTests {
         mockMvc.perform(get("/v3/api-docs")).andExpect(status().is4xxClientError());
         mockMvc.perform(get("/actuator/env")).andExpect(status().is4xxClientError());
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+    }
+
+    @Test void productionAllowsConfiguredHttpsOriginAndRejectsOtherOrigins() throws Exception {
+        mockMvc.perform(options("/v1/auth/login").header("Origin", "https://app.example.test").header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk());
+        mockMvc.perform(options("/v1/auth/login").header("Origin", "https://untrusted.example.test").header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 
     private static Path createKeyStore() {
